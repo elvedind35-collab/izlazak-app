@@ -106,7 +106,7 @@
   </div>
 
 <script>
-  const API_URL = "https://TVOJ-WORKER.workers.dev/toggle";
+  const API_URL = "/toggle";
   let locked = false;
 
   function setStatus(text, type) {
@@ -124,11 +124,15 @@
     setStatus("Slanje komande...", "");
 
     try {
-      const res = await fetch(API_URL, { method: "POST" });
-      if (res.ok) {
+      const res = await fetch(API_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" }
+      });
+      const data = await res.json().catch(() => null);
+      if (res.ok && (!data || data.ok !== false)) {
         setStatus("Impuls poslan", "ok");
       } else {
-        setStatus("Greška na serveru", "err");
+        setStatus(data && data.error ? data.error : "Greška na serveru", "err");
       }
     } catch {
       setStatus("Nema veze", "err");
